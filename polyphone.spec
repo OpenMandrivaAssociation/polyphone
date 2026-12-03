@@ -20,6 +20,7 @@ BuildRequires: pkgconfig(vorbisfile)
 BuildRequires: pkgconfig(vorbisenc)
 BuildRequires: pkgconfig(glib-2.0)
 BuildRequires: qmake5
+BuildRequires: make
 BuildRequires: cmake(Qt5Core)
 BuildRequires: cmake(Qt5Concurrent)
 BuildRequires: cmake(Qt5Gui)
@@ -38,7 +39,7 @@ sed -i \
 	-e 's,#DEFINES += USE_LOCAL_STK,DEFINES += USE_LOCAL_STK,' \
 	-e 's,#DEFINES += USE_LOCAL_QCUSTOMPLOT,DEFINES += USE_LOCAL_QCUSTOMPLOT,' \
 	*.pro
-qmake *.pro PREFIX=%{_prefix}
+qmake-qt5 *.pro PREFIX=%{_prefix}
 
 %build
 %make_build
