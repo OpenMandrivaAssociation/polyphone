@@ -1,58 +1,91 @@
 # qmake sucks
 %undefine _debugsource_packages
 
+Summary:	A sound-font editor for quickly designing musical instruments
 Name: polyphone
-Version: 2.3.1
-Release: 3
-Source0: polyphone-2.3.1.zip
-Summary: The Polyphone soundfont editor
-URL: https://www.polyphone-soundfonts.com/
-License: GPL-3.0
-Group: Publishing
-BuildRequires: pkgconfig(rtmidi)
-BuildRequires: pkgconfig(libcrypto)
-BuildRequires: pkgconfig(portaudio-2.0)
-BuildRequires: pkgconfig(zlib)
-BuildRequires: pkgconfig(ogg)
-BuildRequires: pkgconfig(flac)
-BuildRequires: pkgconfig(vorbis)
-BuildRequires: pkgconfig(vorbisfile)
-BuildRequires: pkgconfig(vorbisenc)
-BuildRequires: pkgconfig(glib-2.0)
-BuildRequires: qmake5
-BuildRequires: make
-BuildRequires: cmake(Qt5Core)
-BuildRequires: cmake(Qt5Concurrent)
-BuildRequires: cmake(Qt5Gui)
-BuildRequires: cmake(Qt5Network)
-BuildRequires: cmake(Qt5PrintSupport)
-BuildRequires: cmake(Qt5Widgets)
-BuildRequires: cmake(Qt5Svg)
-BuildRequires: qt5-linguist-tools
+Version: 2.7.4
+Release: 1
+License: GPL-3.0-only
+Group: Sound
+Url: https://www.polyphone.io/
+Source0: https://github.com/davy7125/polyphone/archive/%{version}/%{name}-%{version}.tar.gz
+BuildRequires:	cmake >= 3.22
+BuildRequires:	make
+BuildRequires:	python
+#BuildRequires:	stk-devel
+BuildRequires:	cmake(Qt6Concurrent)
+BuildRequires:	cmake(Qt6Core)
+BuildRequires:	cmake(Qt6Gui)
+BuildRequires:	cmake(Qt6LinguistTools)
+BuildRequires:	cmake(Qt6Network)
+BuildRequires:	cmake(Qt6PrintSupport)
+BuildRequires:	cmake(Qt6Svg)
+BuildRequires:	cmake(Qt6Widgets)
+BuildRequires:	pkgconfig(alsa)
+BuildRequires:	pkgconfig(cups)
+BuildRequires:	pkgconfig(flac)
+BuildRequires:	pkgconfig(gl)
+BuildRequires:	pkgconfig(glib-2.0)
+BuildRequires:	pkgconfig(jack)
+BuildRequires:	pkgconfig(ogg)
+BuildRequires:	pkgconfig(openssl)
+BuildRequires:	pkgconfig(portaudio-2.0)
+BuildRequires:	pkgconfig(rtaudio)
+BuildRequires:	pkgconfig(rtmidi)
+BuildRequires:	pkgconfig(sndfile)
+BuildRequires:	pkgconfig(vorbis)
+BuildRequires:	pkgconfig(vorbisenc)
+BuildRequires:	pkgconfig(vorbisfile)
+BuildRequires:	pkgconfig(zlib)
 
 %description
-The Polyphone soundfont editor
-
-%prep
-%autosetup -p1 -c %{name}
-sed -i \
-	-e 's,#DEFINES += USE_LOCAL_STK,DEFINES += USE_LOCAL_STK,' \
-	-e 's,#DEFINES += USE_LOCAL_QCUSTOMPLOT,DEFINES += USE_LOCAL_QCUSTOMPLOT,' \
-	*.pro
-qmake-qt5 *.pro PREFIX=%{_prefix}
-
-%build
-%make_build
-
-%install
-%make_install INSTALL_ROOT=%{buildroot}
-%find_lang %{name} --with-man
+Polyphone is an open-source sound-font editor for creating musical
+instruments, featuring:
+  * editing of sf2, sf3, sfz and sfArk file formats;
+  * compatible with jack and asio audio servers;
+  * built-in synthesizer, controlled by a virtual keyboard
+    or midi signals;
+  * automatic recognition of root keys;
+  * automatic loop of samples;
+  * simultaneous editing of parameters;
+  * specific tools for musical instrument creation;
+  * recorder to keep a trace of what is played in a .wav file;
+  * sound-font browser connected to the online repository.
 
 %files -f %{name}.lang
-%{_bindir}/polyphone
-%{_datadir}/mime/packages/polyphone.xml
-%{_datadir}/icons/*/*/*/*
-%{_datadir}/applications/com.polyphone_soundfonts.polyphone.desktop
-%{_datadir}/metainfo/com.polyphone_soundfonts.polyphone.metainfo.xml
-%{_mandir}/man1/polyphone.1*
-%doc %{_docdir}/polyphone/changelog
+%license LICENSE.txt
+%doc %{_docdir}/%{name}/changelog
+%doc %{_docdir}/%{name}/README.md
+%{_bindir}/%{name}
+%{_datadir}/mime/packages/%{name}.xml
+%{_iconsdir}/hicolor/512x512/apps/%{name}.png
+%{_iconsdir}/hicolor/*/mimetypes/*.png
+%{_datadir}/applications/io.%{name}.%{name}.desktop
+%{_metainfodir}/io.%{name}.%{name}.metainfo.xml
+%{_mandir}/man1/%{name}.1*
+
+#-----------------------------------------------------------------------------
+  
+%prep
+%autosetup -p1
+
+pushd sources
+	sed -i 's|2.7.1-BETA|%{version}|' version.txt
+popd
+
+
+
+%build
+#TODO: Find a way to build the plugin (need JUCE and clap-juce-extensions)
+pushd sources
+	%cmake -DPOLYPHONE_QT_VERSION=6
+	%make_build
+popd
+
+
+%install
+%make_install -C sources/build
+
+%find_lang %{name} --with-man
+
+
